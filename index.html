@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Store Official Site - English Clone</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --panel: #141926;
+      --panel-2: #1a2132;
+      --text: #eef4ff;
+      --muted: #9eb0d0;
+      --line: rgba(255,255,255,.08);
+      --blue: #1f85ff;
+      --cyan: #4dd7ff;
+      --green: #17c964;
+      --yellow: #ffc53d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: linear-gradient(180deg, #0b0f17, #101624 35%, #0b0f17); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; }
+
+    .container { width: min(1240px, calc(100% - 40px)); margin: 0 auto; }
+    .page-shell { position: relative; }
+    .glow-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(35,133,255,.18), transparent 26%),
+        radial-gradient(circle at 82% 12%, rgba(112,76,255,.14), transparent 22%),
+        radial-gradient(circle at 50% 40%, rgba(77,215,255,.08), transparent 30%);
+      z-index: 0;
+    }
+    .section { margin-top: 28px; }
+    .panel { background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+    .soft-panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.018));
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.22);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 10, 17, .78);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .topbar-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+    .brand img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(31,133,255,.22)); }
+    .download-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 62px;
+      padding: 16px 28px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #28db6e 0%, #14bf5f 100%);
+      color: white;
+      font-weight: 900;
+      font-size: 22px;
+      box-shadow: 0 16px 36px rgba(20,191,95,.36);
+      border: 1px solid rgba(255,255,255,.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .download-chip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+    .download-chip span,
+    .download-chip img { position: relative; z-index: 1; }
+    .top-actions { display:flex; align-items:center; gap:12px; }
+    .ghost-chip {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:12px 16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      color:#d9e8ff;
+      font-weight:700;
+    }
+    .download-chip img { width: 24px; height: 24px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      padding: 22px;
+    }
+    .hero-media {
+      display: grid;
+      gap: 12px;
+    }
+    .hero-main {
+      border-radius: 18px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #0b1020;
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .thumb {
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #0b1020;
+      border: 1px solid var(--line);
+    }
+    .video-thumb {
+      appearance: none;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .video-thumb::after {
+      content: '▶';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.5);
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,.28);
+    }
+    .video-thumb:hover { transform: translateY(-2px); border-color: rgba(77,215,255,.34); }
+    .video-thumb.active { border-color: #4dd7ff; box-shadow: 0 0 0 2px rgba(77,215,255,.2) inset; }
+    .hero-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: linear-gradient(180deg, rgba(31,133,255,.14), rgba(255,255,255,.02));
+      border: 1px solid rgba(77,215,255,.18);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .hero-title { font-size: 42px; line-height: 1.08; font-weight: 900; margin: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      color: #dce8ff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .score { font-size: 14px; color: var(--muted); }
+    .score strong { font-size: 30px; color: white; margin-right: 6px; }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .meta-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .meta-card .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .meta-card .value { font-weight: 800; }
+    .cta-block {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(18,82,190,.5), rgba(31,133,255,.18));
+      border: 1px solid rgba(77,215,255,.22);
+    }
+    .cta-title { margin: 0 0 10px; font-size: 26px; font-weight: 900; }
+    .cta-text { margin: 0 0 18px; color: #dbe7ff; font-size: 18px; line-height: 1.6; }
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-width: 360px;
+      min-height: 88px;
+      padding: 22px 34px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #2fe175 0%, #17bf60 100%);
+      color: white;
+      font-weight: 900;
+      font-size: 30px;
+      letter-spacing: .2px;
+      box-shadow: 0 20px 44px rgba(23,191,96,.4);
+      border: 1px solid rgba(255,255,255,.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+    .cta-button::after {
+      content: '⬇';
+      position: relative;
+      z-index: 1;
+      font-size: 30px;
+      line-height: 1;
+    }
+    .cta-button span { position: relative; z-index: 1; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-title { margin: 0; font-size: 28px; font-weight: 900; }
+    .section-subtitle { color: var(--muted); font-size: 14px; }
+
+    .promo-banner {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .feature-strip {
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:14px;
+    }
+    .feature-pill {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      font-weight: 800;
+      text-align: center;
+    }
+    .floating-side { position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:40;width:138px; }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .game-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .game-card:hover { transform: translateY(-4px); border-color: rgba(77,215,255,.3); }
+    .game-cover { aspect-ratio: 460 / 215; object-fit: cover; }
+    .game-body { padding: 16px; }
+    .game-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+    .game-sub { color: var(--muted); margin: 0 0 14px; min-height: 38px; }
+    .detail-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(31,133,255,.14);
+      color: #84c7ff;
+      font-weight: 800;
+    }
+
+    .latest-list {
+      display: grid;
+      gap: 12px;
+    }
+    .latest-item {
+      display: grid;
+      grid-template-columns: 70px 220px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+    }
+    .rank {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: white;
+      background: linear-gradient(135deg, #0d8eff, #3ecfff);
+      box-shadow: 0 10px 24px rgba(13,142,255,.22);
+    }
+    .latest-cover { width: 220px; border-radius: 14px; overflow: hidden; }
+    .latest-name { font-size: 22px; font-weight: 800; }
+    .download-btn {
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #19c86b, #51dc90);
+      color: white;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 28px 0 60px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr .8fr .8fr;
+      gap: 20px;
+    }
+    .footer-title { color: white; font-weight: 800; margin-bottom: 12px; }
+    .footer-note { line-height: 1.8; }
+    .footer-links { display: grid; gap: 10px; }
+    .copyright { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; line-height: 1.8; }
+
+    @media (max-width: 980px) {
+      .hero, .footer-grid, .featured-grid { grid-template-columns: 1fr 1fr; }
+      .latest-item { grid-template-columns: 70px 180px 1fr; }
+      .download-btn { grid-column: 1 / -1; justify-self: start; }
+      .latest-cover { width: 180px; }
+      .feature-strip { grid-template-columns: 1fr 1fr; }
+      .floating-side { display:none; }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(100% - 24px, 1200px); }
+      .topbar-inner { height: auto; padding: 14px 0; flex-direction: column; align-items: flex-start; }
+      .hero, .featured-grid, .footer-grid { grid-template-columns: 1fr; }
+      .thumbs { grid-template-columns: repeat(5, 1fr); }
+      .meta { grid-template-columns: 1fr; }
+      .latest-item { grid-template-columns: 1fr; }
+      .latest-cover { width: 100%; }
+      .download-chip { font-size: 18px; min-height: 54px; padding: 12px 18px; }
+      .cta-button { min-width: 100%; min-height: 72px; font-size: 24px; padding: 18px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="page-shell">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="https://files.zuhaohao.com/demon/%E9%80%8F%E6%98%8Elogo-7b8002598caf4f9f8c2221a8d52ef3fe.png" alt="logo" />
+        <span style="font-size:36px;font-weight:900;letter-spacing:.8px;line-height:1;">Steam</span>
+      </div>
+      <div class="top-actions">
+        <a class="ghost-chip" href="#featured">Featured Games</a>
+        <a class="ghost-chip" href="#latest">Latest Games</a>
+        <a class="download-chip" href="https://wwrz.lanzout.com/yykj267">
+          <span>Download Client</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section panel hero">
+      <div class="hero-media">
+        <div class="hero-main" style="position:relative;background:#000;">
+          <video id="heroVideo"
+            controls
+            autoplay
+            muted
+            playsinline
+            preload="metadata"
+            poster="https://m-files.zuhaohao.com/game/ss_08af4e9398b8e45152bfbedce3bc24d22e2c0990.600x338-876ceceb3ec34f4f8d0e28f1340a4d3c.jpg"
+            style="width:100%;height:100%;display:block;background:#000;object-fit:cover;" src="assets/videos/Resident Evil Requiem Steam Charts-8e9c8942f99a49d486bf4e61122c93a7.mp4">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <div class="thumbs video-thumbs">
+          <button class="thumb video-thumb active" type="button" data-video="assets/videos/Resident Evil Requiem Steam Charts-8e9c8942f99a49d486bf4e61122c93a7.mp4" data-title="Resident Evil Requiem" data-tags="Action|Horror|Zombies|Survival Horror|Third-Person Shooter">
+            <img src="https://m-files.zuhaohao.com/game/ss_08af4e9398b8e45152bfbedce3bc24d22e2c0990.600x338-876ceceb3ec34f4f8d0e28f1340a4d3c.jpg" alt="Resident Evil Requiem Trailer" />
+          </button>
+          <button class="thumb video-thumb" type="button" data-video="assets/videos/movie480_vp9.webm" data-title="Wallpaper Engine" data-tags="Utility|Software|Anime|Design & Illustration">
+            <img src="https://steam-files.99box.com/game/NbT4WDCK3J.jpg" alt="Resident Evil Gameplay Reveal" />
+          </button>
+          <button class="thumb video-thumb" type="button" data-video="assets/videos/movie480_vp9_1.webm" data-title="PUBG Deluxe Edition" data-tags="Shooter|Multiplayer|Survival|First-Person Shooter|Battle Royale">
+            <img src="https://files.zuhaohao.com/cms/1575367648261705728.png" alt="Story Introduction" />
+          </button>
+          <button class="thumb video-thumb" type="button" data-video="assets/videos/movie480_vp9_2.webm" data-title="Path of Exile 2" data-tags="Action|Adventure|RPG|Action RPG|Hack and Slash">
+            <img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/2694490/ss_2f4e929d04f39cda41c4bed0494d913001f97976.1920x1080.jpg?t=1733089229" alt="Combat Showcase" />
+          </button>
+          <button class="thumb video-thumb" type="button" data-video="assets/videos/movie480_vp9_3.webm" data-title="Liar's Bar" data-tags="Casual|Co-op|First-Person Shooter|Online Co-Op|PvP">
+            <img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/3097560/ss_b1692e35cf8f7efe493743dafca31bf2a7eaedb0.1920x1080.jpg?t=1728301066" alt="World Preview" />
+          </button>
+        </div>
+        <div class="soft-panel" style="padding:14px 16px;margin-top:12px;">
+          <div style="font-size:13px;color:#9eb0d0;margin-bottom:6px;">Now Playing</div>
+          <div id="videoTitle" style="font-size:18px;font-weight:800;">Resident Evil Requiem</div>
+          <div id="videoTags" class="tags" style="margin-top:10px;">
+            <span class="tag">Action</span>
+            <span class="tag">Horror</span>
+            <span class="tag">Zombies</span>
+            <span class="tag">Survival Horror</span>
+            <span class="tag">Third-Person Shooter</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <div>
+          <h1 class="hero-title" id="heroGameTitle">Popular Game Download Platform</h1>
+        </div>
+
+        
+
+        <div class="meta">
+          <div class="meta-card">
+            <div class="label">Size</div>
+            <div class="value">14.5 MB</div>
+          </div>
+          <div class="meta-card">
+            <div class="label">Language</div>
+            <div class="value">English</div>
+          </div>
+          <div class="meta-card">
+            <div class="label">Version</div>
+            <div class="value">Official Edition</div>
+          </div>
+        </div>
+
+        <div class="cta-block" id="download-client">
+          <h2 class="cta-title">Install the Steam Client</h2>
+          <p class="cta-text">Download and install the client. Members can play 2000+ games for free.</p>
+          <a class="cta-button" href="https://wwrz.lanzout.com/yykj267"><span>Install Steam Client</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="promo-banner">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="promo" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden2" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden3" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden4" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden5" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden6" style="display:none;">
+        <img src="https://turn2view1.invalid" alt="banner" onerror="this.onerror=null;this.src='https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png'" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden7" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden8" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden9" style="display:none;">
+        <img src="https://static-ssr.steamvipmall.com/static/assets/download-ico.fc49744b2a1e33488059.png" alt="hidden10" style="display:none;">
+        <div style="background:linear-gradient(90deg,#0d8eff,#6d4cff);padding:22px 24px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:clamp(28px,4vw,54px);letter-spacing:.5px;">
+          Enjoy <span style="color:#ffe03d;margin:0 12px;">3000+</span> Steam Games
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="feature-strip">
+        <div class="feature-pill">2000+ Free-to-Play Titles</div>
+        <div class="feature-pill">High-Speed PC Download</div>
+        <div class="feature-pill">One-Click Launch</div>
+        <div class="feature-pill">Members Enjoy More Benefits</div>
+      </div>
+    </section>
+
+    <section class="section" id="featured">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Featured Game Recommendations</h2>
+          <div class="section-subtitle">The game order and labels are aligned to the source page, with all Chinese text translated to English.</div>
+        </div>
+      </div>
+      <div class="featured-grid">
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/cms/1575367648261705728.png" alt="PUBG" /><div class="game-body"><h3 class="game-title">PUBG Deluxe Edition</h3><p class="game-sub">PLAYERUNKNOWN'S BATTLEGROUNDS</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3472040/f7e126add75c3b09779b44cd349be93d31b0a80b/header.jpg?t=1754402819" alt="NBA 2K26" /><div class="game-body"><h3 class="game-title">NBA 2K26</h3><p class="game-sub">NBA 2K26 Standard Edition</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3606480/90b499c62dae31db5ebebb680e0b943bd0d0f900/header_schinese.jpg?t=1762282163" alt="Black Ops 7" /><div class="game-body"><h3 class="game-title">Call of Duty 22: Black Ops 7 Vault Edition</h3><p class="game-sub">Call of Duty®: Black Ops 7</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/cms/1337328525001478144.jpg" alt="GTA V" /><div class="game-body"><h3 class="game-title">Grand Theft Auto V Enhanced</h3><p class="game-sub">Grand Theft Auto V</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/cms/1305398925093527552.jpg" alt="Cyberpunk 2077" /><div class="game-body"><h3 class="game-title">Cyberpunk 2077</h3><p class="game-sub">Cyberpunk 2077</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://media.st.dl.eccdnx.com/steam/apps/1326470/header.jpg?t=1676311362" alt="Sons Of The Forest" /><div class="game-body"><h3 class="game-title">Sons Of The Forest</h3><p class="game-sub">Sons Of The Forest</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/cms/1441258299408203776.jpg" alt="Resident Evil 4" /><div class="game-body"><h3 class="game-title">Resident Evil 4 Remake</h3><p class="game-sub">Resident Evil 4</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/cms/1344831306661384192.jpg" alt="Diablo II Resurrected" /><div class="game-body"><h3 class="game-title">Diablo II: Resurrected</h3><p class="game-sub">Diablo® II: Resurrected™</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://files.zuhaohao.com/demon/sync1091602263607567492-1a15987143344b9899e6dd9c019f12e9.jpg" alt="Forza Horizon 5" /><div class="game-body"><h3 class="game-title">Forza Horizon 5</h3><p class="game-sub">Forza Horizon 5</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://media.st.dl.eccdnx.com/steam/apps/1623730/header.jpg?t=1705662211" alt="Palworld" /><div class="game-body"><h3 class="game-title">Palworld</h3><p class="game-sub">Palworld</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://media.st.dl.eccdnx.com/steam/apps/2519060/header_schinese.jpg?t=1697477838" alt="Modern Warfare III" /><div class="game-body"><h3 class="game-title">Call of Duty 20: Modern Warfare III (2023)</h3><p class="game-sub">Call of Duty®: Modern Warfare® III</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+        <article class="game-card"><img class="game-cover" src="https://cdn.cloudflare.steamstatic.com/steam/apps/431960/header.jpg?t=1655344389" alt="Wallpaper Engine" /><div class="game-body"><h3 class="game-title">Wallpaper Engine</h3><p class="game-sub">Wallpaper Engine</p><a class="detail-link" href="https://wwrz.lanzout.com/yykj267">View Details</a></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="latest">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Latest Game Recommendations</h2>
+          <div class="section-subtitle">Ordered to match the source page.</div>
+        </div>
+      </div>
+      <div class="latest-list">
+        <div class="latest-item"><div class="rank">1</div><div class="latest-cover"><img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2807960/c12d12ce3c7d217398d3fcad77427bfc9d57c570/header.jpg?t=1754584466" alt="Battlefield 6" /></div><div class="latest-name">Battlefield 6</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">2</div><div class="latest-cover"><img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/3551340/7d28b9aa8dcfcd96593d112736f58b4b1d3cc7a4/header.jpg?t=1762339168" alt="Football Manager 26" /></div><div class="latest-name">Football Manager 26</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">3</div><div class="latest-cover"><img src="https://m-files.zuhaohao.com/game/5cc7170f377ff842beaeb8433148df1a-f7d0c58e8cfa47efa8b63bb53d241ac0.jpg" alt="Aion 2" /></div><div class="latest-name">Aion 2</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">4</div><div class="latest-cover"><img src="https://m-files.zuhaohao.com/game/20251119-113115-f9385b7f7de54cf9be63073a0a96479c.jpg" alt="The Isle" /></div><div class="latest-name">The Isle</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">5</div><div class="latest-cover"><img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1030300/7983574d464e6559ac7e24275727f73a8bcca1f3/header.jpg?t=1756279645" alt="Hollow Knight Silksong" /></div><div class="latest-name">Hollow Knight: Silksong</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">6</div><div class="latest-cover"><img src="https://m-files.zuhaohao.com/game/MnqKADu7muAAAAAElFTkSuQmCC-1368347a299a4d60b4edfeb8a30b0e6f.png" alt="CSGO" /></div><div class="latest-name">Counter-Strike: Global Offensive (International Edition)</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">7</div><div class="latest-cover"><img src="https://files.zuhaohao.com/cms/1320630805091889152.jpg" alt="Battlefield V" /></div><div class="latest-name">Battlefield V</div><a class="download-btn" href="https://wwrz.lanzout.com/yykj267">Download</a></div>
+        <div class="latest-item"><div class="rank">8</div><div class="latest-cover"><img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/3405690/2d96aa1b06e453cd62dae9029d412f19e61932c3/header.jpg?t=1753783304" alt="EA Sports FC 26" /></div><div class="latest-name">EA SPORTS FC™ 26</div>
+<a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">9</div><div class="latest-cover"><img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/2694490/header.jpg?t=1733089229" alt="Path of Exile 2" /></div><div class="latest-name">Path of Exile 2</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">10</div><div class="latest-cover"><img src="https://steam-files.99box.com/game/FcNCBTNPkB.jpg" alt="Raft" /></div><div class="latest-name">Raft</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">11</div><div class="latest-cover"><img src="https://media.st.dl.eccdnx.com/steam/apps/949230/header.jpg?t=1695042945" alt="Cities Skylines II" /></div><div class="latest-name">Cities: Skylines II</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">12</div><div class="latest-cover"><img src="https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/2904000/header_schinese.jpg?t=1735310363" alt="Spell Brigade" /></div><div class="latest-name">The Spell Brigade</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">13</div><div class="latest-cover"><img src="https://cdn.cloudflare.steamstatic.com/steam/apps/346110/capsule_616x353.jpg?t=1541527881" alt="Ark" /></div><div class="latest-name">ARK: Survival Evolved</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">14</div><div class="latest-cover"><img src="https://media.st.dl.eccdnx.com/steam/apps/2670630/header.jpg?t=1708875110" alt="Supermarket Simulator" /></div><div class="latest-name">Supermarket Simulator</div><a class="download-btn" href="#">Download</a></div>
+        <div class="latest-item"><div class="rank">15</div><div class="latest-cover"><img src="https://steam-files.99box.com/game/FcNCBTNPkB.jpg" alt="Civilization VI" /></div><div class="latest-name">Civilization VI</div><a class="download-btn" href="#">Download</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title">About Us</div>
+          <div class="footer-note">Developer: Changsha Sugar Bean Technology Co., Ltd. &nbsp; Version: 2.0.0.2985 &nbsp; Company Profile</div>
+        </div>
+        <div>
+          <div class="footer-title">Beginner Help</div>
+          <div class="footer-links">
+            <a href="#">User Permissions</a>
+            <a href="#">Privacy Permissions</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Download Client</div>
+          <div class="footer-links"><a href="#">Windows</a></div>
+        </div>
+        <div>
+          <div class="footer-title">Contact</div>
+          <div class="footer-note">Copyright complaint email: shyitui@163.com</div>
+        </div>
+      </div>
+
+      <div class="copyright">
+        Wuhan Branch of Shanghai Bangyou Information Technology Co., Ltd. © All Rights Reserved. Please send copyright complaints to shyitui@163.com and they will be handled as soon as possible.<br>
+        ICP filing: Shanghai ICP No. 20210180077.<br>
+        Statement: The images, text, and game software on this website are sourced from the internet. If any content infringes your legitimate rights, please contact the promotion and distribution party promptly. The qualified domain-name party does not participate in promotion or distribution.<br>
+        Reminder: In response to the national anti-addiction policy, minors under 18 cannot normally place orders on this platform. Please protect yourself and beware of fraud.
+      </div>
+    </div>
+  </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const player = document.getElementById('heroVideo');
+      const titleEl = document.getElementById('videoTitle');
+      const tagsEl = document.getElementById('videoTags');
+      const thumbs = Array.from(document.querySelectorAll('.video-thumb'));
+
+      function setVideo(btn, shouldAutoplay = true) {
+        if (!player || !btn) return;
+        const video = btn.getAttribute('data-video');
+        const title = btn.getAttribute('data-title') || 'Game Trailer';
+        const tags = (btn.getAttribute('data-tags') || '').split('|').filter(Boolean);
+        if (!video) return;
+
+        player.pause();
+        player.src = video;
+        player.load();
+
+        if (titleEl) titleEl.textContent = title;
+        if (tagsEl) {
+          tagsEl.innerHTML = tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+        }
+
+        thumbs.forEach(item => item.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (shouldAutoplay) {
+          player.play().catch(() => {});
+        }
+      }
+
+      thumbs.forEach(btn => {
+        btn.addEventListener('click', function () {
+          setVideo(btn, true);
+        });
+      });
+
+      const activeBtn = document.querySelector('.video-thumb.active') || thumbs[0];
+      if (activeBtn) {
+        setVideo(activeBtn, true);
+      }
+    })();
+  </script>
+</body>
+</html>
